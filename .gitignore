@@ -1,0 +1,23 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Backend
+**/bin/
+**/obj/
+**/appsettings.json
+**/appsettings.Development.json
+**/secrets.json
+
+# Frontend
+**/node_modules/
+**/dist/
+**/.vite/
+
+# IDE
+.vs/
+.idea/
+
+# Logs
+*.log
