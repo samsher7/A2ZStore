@@ -20,6 +20,7 @@ import AdminLayout from "./pages/AdminLayout";
 import OrdersManagement from "./pages/OrdersManagement";
 import CustomersManagement from "./pages/CustomersManagement";
 import CategoriesManagement from "./pages/CategoriesManagement";
+import Contact from "./pages/Contact";
 
 const API_URL = "http://localhost:5102/api";
 const IMAGE_URL = "http://localhost:5102";
@@ -38,32 +39,28 @@ function MobileBottomNav({ location, navigate, cartCount }) {
   const items = [
     { label: "Home", icon: "⌂", path: "/" },
     { label: "Products", icon: "▣", path: "/products" },
-    { label: "Categories", icon: "▦", path: "/products#categories" },
+    { label: "Categories", icon: "▦", path: "/categories" },
     { label: "Account", icon: "♙", path: "/dashboard" },
     { label: "Cart", icon: "🛒", path: "/cart" },
   ];
 
   const isActive = (item) => {
     if (item.label === "Categories") {
-      return location.pathname === "/products" &&
-        location.hash === "#categories";
+      return location.pathname === "/categories";
     }
     if (item.label === "Products") {
-      return location.pathname === "/products" &&
-        location.hash !== "#categories";
+      return location.pathname === "/products";
     }
     return location.pathname === item.path;
   };
 
   const handleNavigation = (item) => {
     if (item.label === "Categories") {
-      navigate("/products#categories");
-      window.setTimeout(() => {
-        document.getElementById("categories")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }, 150);
+      navigate("/categories");
+      return;
+    }
+    if (item.label === "Products") {
+      navigate("/products");
       return;
     }
     navigate(item.path);
@@ -166,7 +163,7 @@ function MobileBottomNav({ location, navigate, cartCount }) {
 function StoreApp() {
   const navigate = useNavigate();
   const location = useLocation();
-  const isMobileCategoryView = location.pathname === "/products" && location.hash === "#categories";
+  const isMobileCategoryView = location.pathname === "/categories";
 
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [search, setSearch] = useState("");
@@ -349,7 +346,7 @@ function StoreApp() {
   const handleCategory = (category) => {
     setSelectedCategory(category);
     setSearch("");
-    navigate("/products#categories");
+    navigate("/categories");
   };
 
   // Admin login
@@ -470,7 +467,7 @@ function StoreApp() {
 
               <li className="nav-item">
                 <button
-                  className="nav-link"
+                  className={`nav-link ${location.pathname === "/categories" ? "active" : ""}`}
                   onClick={() => handleCategory("All")}
                 >
                   Categories
@@ -482,7 +479,11 @@ function StoreApp() {
                   className={`nav-link ${
                     location.pathname === "/products" ? "active" : ""
                   }`}
-                  onClick={() => navigate("/products")}
+                  onClick={() => {
+                    setSelectedCategory("All");
+                    setSearch("");
+                    navigate("/products");
+                  }}
                 >
                   Products
                 </button>
@@ -501,15 +502,8 @@ function StoreApp() {
 
               <li className="nav-item">
                 <button
-                  className="nav-link"
-                  onClick={() => {
-                    navigate("/");
-                    setTimeout(() => {
-                      document.getElementById("contact")?.scrollIntoView({
-                        behavior: "smooth",
-                      });
-                    }, 100);
-                  }}
+                  className={`nav-link ${location.pathname === "/contact" ? "active" : ""}`}
+                  onClick={() => navigate("/contact")}
                 >
                   Contact
                 </button>
@@ -537,9 +531,11 @@ function StoreApp() {
       {/* HOME PAGE */}
       {location.pathname === "/" && <Home />}
 
-      {/* PRODUCTS PAGE */}
-      {location.pathname === "/products" && (
-        <>
+      {/* CONTACT PAGE */}
+      {location.pathname === "/contact" && <Contact />}
+
+      {/* CATEGORIES PAGE */}
+      {location.pathname === "/categories" && (
           <section className="container-fluid section-space a2z-category-page" id="categories">
             {/* Mobile category toolbar: title, live search and cart */}
             <div className="a2z-mobile-category-toolbar">
@@ -652,7 +648,7 @@ function StoreApp() {
 
                 <div className="a2z-category-products-heading">
                   <h3>{selectedCategory === "All" ? "Popular Products" : `${selectedCategory} Products`}</h3>
-                  <button type="button" onClick={() => navigate("/products")}>View all →</button>
+                  <button type="button" onClick={() => { setSelectedCategory("All"); setSearch(""); navigate("/products"); }}>View all →</button>
                 </div>
 
                 <div className="row g-3 a2z-category-product-grid">
@@ -686,7 +682,10 @@ function StoreApp() {
               </div>
             </div>
           </section>
+      )}
 
+      {/* PRODUCTS PAGE */}
+      {location.pathname === "/products" && (
           <section className="container section-space" id="products">
             <div className="section-heading">
               <span>OUR BEST COLLECTION</span>
@@ -820,7 +819,6 @@ function StoreApp() {
               )}
             </div>
           </section>
-        </>
       )}
 
       {/* CART PAGE */}
